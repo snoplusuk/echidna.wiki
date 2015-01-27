@@ -1,5 +1,7 @@
 # Welcome to the echidna wiki! #
 
+* [echidna strategy](EchidnaStrategy)
+
 ## User manual ##
 
 ## Coding manual ##
