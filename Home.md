@@ -4,6 +4,9 @@
 
 ## User manual ##
 
+* [Section 1: Installation guide](InstallationGuide)
+* [Section 2: Getting started](GettingStarted)
+
 ## Coding manual ##
 
 * [Reviewing pull requests](PullRequests)
