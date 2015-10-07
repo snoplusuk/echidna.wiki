@@ -51,7 +51,7 @@ your command prompt should now tell you that you are working in the virtualenv.
 
 ## Downloading the software
 
-To download the latest relase *only*, you have two options:
+To download the latest release *only*, you have two options:
 
 * [download](https://github.com/snoplusuk/echidna/releases/latest) the latest release from GitHub
 * Clone the repository from the command line
@@ -82,6 +82,19 @@ If you now navigate to the echidna directory created when cloning/downloading th
 
 If you are in a virtualenv (note the indication in the command prompt) you **do not** need any root privileges here (i.e. no sudo or equivalent). If you are not using a virtualenv this may be required.
 
+----------
+#### Troubleshooting
+
+If you experience any problems when installing the requirements using pip try the following:
+
+* Are you using the correct python version?
+    * Ideally it should be `python-2.7.X`. Type `python --version` to check
+    * If not consider using a virtualenv and specifying the correct python version with the `-p` flag
+* Are you using the correct version of pip?
+    * If it is pip 6.0 or greater you should be fine. Type `pip --version` to check
+    * You can update pip with `pip install -U pip`
+
+----------
 An alternate method that avoids having to set up a virtualenv, but still does not require root privileges, is to do (thanks to Jeanne for pointing this out):
 
     $ pip install --user -r requirements.txt
