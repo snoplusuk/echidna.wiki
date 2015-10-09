@@ -47,7 +47,9 @@ Once you have set up your virtualenv and any time you wish to use it:
     $ cd /path/to/ENV
     $ source bin/activate
 
-your command prompt should now tell you that you are working in the virtualenv.
+your command prompt should now tell you that you are working in the virtualenv. After you have finished working, in order to deactivate your virtualenv type:
+
+    (ENV) $ deactivate
 
 ## Downloading the software
 
@@ -108,6 +110,8 @@ Whenever `requirements.txt` is updated, you can easily update the dependencies u
 ## Testing
 
 You should now have a fully working version of the code. Python compiles at run time, so there is no need to compile anything before using it. One thing that is recommended, to check echidna and the dependencies have been installed correctly, is to run the suite of unittests. 
+
+Remember before you run echidna you need to source the appropriate RAT environment. 
 
 To test the full code is working as expected run:
 
