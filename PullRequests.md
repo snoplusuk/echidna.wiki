@@ -150,6 +150,7 @@ That's it, you've successfully reviewed the pull request!
 
 ## A few final points
 
+* Why not check out this [demo](https://snoplusuk.github.io/echidna/reviews/pr76_log.html) of me reviewing PR #76. It doesn't work perfectly, but is still quite cool! You may wish too watch it at 5x speed because of my slow typing and occasional mistakes!
 * It is a good idea to read through this both when reviewing and as you submit a pull request -- so you remind yourself exactly what the reviewer will be looking out for and hopefully make their life a bit easier.
 * Following this order and using the tools suggested, should make it relatively easy to complete reviews and mean that you spend as little time as possible just staring at someone else's code trying to work out what they've done.
 * Try to start the review process within a week of being assigned
