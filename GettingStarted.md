@@ -11,7 +11,7 @@ should do this. If you used the `requirements.txt` file to install echidna's dep
 
 which will start the server and open the notebook in your web browser. (Ctrl-C to close the server when you're done!).
 
-Everything below this line is just a complete copy (including any output/errors) of the output of:
+Everything below this line is just a complete copy of the output of:
 
     (EVN) $ ipython nbconvert --to markdown getting_started.ipynb
 
@@ -26,6 +26,12 @@ Place generated Markdown output from ipython notebook below this line
 
 This guide tutorial aims to get you started with some basic tasks you can accomplish using echidna.
 
+First set up environment with convenience imports and inline plotting: 
+
+
+    %pylab inline
+    pylab.rc("savefig", dpi=120)  # set resolution of inline figures
+
 ## Spectra creation
 
 The `Spectra` class is echidna's most fundamental class. It holds the core data structure and provides much of the core functionality required. Coincidentally, this guide will be centred around this class, how to create it and then some manipulations of the class.
@@ -35,7 +41,7 @@ We'll begin with how to create an instance of the `Spectra` class. It is part of
 
     import echidna.core.spectra as spectra
 
-Now we need a config file to create the spectrum from. There is an example config file in `echidna/config`. If you look at the contents of this yaml file, you'll see it tells the `Spectra` class to create a data structure to hold two parameters:
+Now we need a config file to create the spectrum from. There is an example config file in `echidna/config`. If we look at the contents of this yaml file, we see it tells the `Spectra` class to create a data structure to hold two parameters:
 
  * `energy_mc`, with lower limit 0, upper limit 10 and 1000 bins
  * `radial_mc`, with lower limit 0, upper limit 15000 and 1500 bins
@@ -46,22 +52,16 @@ This config should be fine for us. We can load it using the `load_from_file` met
     config = spectra.SpectraConfig.load_from_file("echidna/config/example.yml")
     print config.get_pars()
 
-    ['energy_mc', 'radial_mc']
-
-
 Finally before creating the spectrum, we should define the number of events it should represent:
 
 
     num_decays = 1000
 
 
-    spectrum_1 = spectra.Spectra("spectrum-1", num_decays, config)
-    print spectrum_1
+    spectrum = spectra.Spectra("spectrum", num_decays, config)
+    print spectrum
 
-    <echidna.core.spectra.Spectra object at 0x7f8c1c511ed0>
-
-
-And there you have it, you've created a `Spectra` object.
+And there you have it, we've created a `Spectra` object.
 
 ## Filling the spectrum
 
@@ -85,39 +85,24 @@ Ok, so we now have a spectrum, let's fill it with some events. We'll generate ra
     for event in range(num_decays):
         energy = numpy.random.normal(mu, sigma)
         radius = numpy.random.uniform(high=outer_radius)
-        event_detected = (numpy.random.uniform() > (1. - efficiency))
+        event_detected = (numpy.random.uniform() < efficiency)
         if event_detected: # Fill spectrum with values
-            spectrum_1.fill(energy_mc=energy, radial_mc=radius)
+            spectrum.fill(energy_mc=energy, radial_mc=radius)
 
-This will have filled our `Spectra` class with the events. Make sure you use the exact parameter names that were printed out above, as kewyord arguments. To check we can now use the `sum` method. This returns the total number of events stored in the spectrum at a given time - the integral of the spectrum.
+This will have filled our `Spectra` class with the events. Make sure to use the exact parameter names that were printed out above, as kewyord arguments. To check we can now use the `sum` method. This returns the total number of events stored in the spectrum at a given time - the integral of the spectrum.
 
 
-    print spectrum_1.sum()
-
-    899.0
-
+    print spectrum.sum()
 
 The value returned by `sum`, should roughly equal:
 
 
     print num_decays * efficiency
 
-    900.0
-
-
 We can also inspect the raw data structure. This is saved in the `_data` member of the `Spectra` class:
 
 
-    print spectrum_1._data
-
-    [[ 0.  0.  0. ...,  0.  0.  0.]
-     [ 0.  0.  0. ...,  0.  0.  0.]
-     [ 0.  0.  0. ...,  0.  0.  0.]
-     ..., 
-     [ 0.  0.  0. ...,  0.  0.  0.]
-     [ 0.  0.  0. ...,  0.  0.  0.]
-     [ 0.  0.  0. ...,  0.  0.  0.]]
-
+    print spectrum._data
 
 **Note: you probably won't see any entries in the above. For large arrays, numpy only prints the first three and last three entries. Since our energy range is in the middle, all our events are in the** `...` **part at the moment. But we will see entries printed out later when we apply some cuts.**
 
@@ -132,58 +117,25 @@ Another useful way to inspect the `Spectra` created is to plot it. Support is av
 To plot the projection of the spectrum on the `energy_mc` axis:
 
 
-    plot.plot_projection(spectrum_1, "energy_mc", fig_num=1)
-
-
-
-
-    <matplotlib.figure.Figure at 0x7f8c08958050>
-
-
+    fig1 = plot.plot_projection(spectrum, "energy_mc",
+                                fig_num=1, show_plot=False)
+    plt.show()
 
 and to plot the projection on the `radial_mc` axis, this time using root:
 
 
-    plot_root.plot_projection(spectrum_1, "radial_mc")
+    plot_root.plot_projection(spectrum, "radial_mc")
 
-    Return to quit
-
-
+We can also project onto two dimensions and plot a surface:
 
 
-
-    <ROOT.TH1D object ("radial_mc") at 0x402b130>
-
-
-
-You can also project onto two dimensions and plot a surface:
-
-
-    plot.plot_surface(spectrum_1, "energy_mc", "radial_mc")
-
-
-    ---------------------------------------------------------------------------
-
-    TypeError                                 Traceback (most recent call last)
-
-    <ipython-input-17-3378db744f5a> in <module>()
-    ----> 1 plot.plot_surface(spectrum_1, "energy_mc", "radial_mc")
-    
-
-    /home/ashley/snoplus/software/echidna/echidna/echidna/output/plot.py in plot_surface(spectra, dimension1, dimension2)
-        206     par2 = spectra.get_config().get_par(dimension2)
-        207     if index1 < index2:
-    --> 208         axis.set_xlabel("%s (%f)" % (dimension2, par2.get_unit()))
-        209         axis.set_ylabel("%s (%f)" % (dimension1, par1.get_unit()))
-        210     else:
-
-
-    TypeError: float argument required, not str
-
+    fig_3 = plot.plot_surface(spectrum, "energy_mc", "radial_mc",
+                              fig_num=3, show_plot=False)
+    plt.show()
 
 ## Convolution and cuts
 
-The ability to smear the event, along a parameter axis, is built into echidna in the `smear` module. There are three classes in the module that allow you to create a smearer for different scenarios. There are two smearers for energy-based parameters, `EnergySmearRes` and `EnergySmearLY`, which allow you to smear by energy resolution (e.g. $\frac{5\%}{\sqrt{(E[MeV])}}$ and light yield (e.g. 200 NHit/Mev) respectively. Then additionally the `RadialSmear` class handles smearing along the axis of any radial based parameter.
+The ability to smear the event, along a parameter axis, is built into echidna in the `smear` module. There are three classes in the module that allow us to create a smearer for different scenarios. There are two smearers for energy-based parameters, `EnergySmearRes` and `EnergySmearLY`, which allow smearing by energy resolution (e.g. $\frac{5\%}{\sqrt{(E[MeV])}}$ and light yield (e.g. 200 NHit/Mev) respectively. Then additionally the `RadialSmear` class handles smearing along the axis of any radial based parameter.
 
 We will go through an example of how to smear our spectrum by a fixed energy resolution of 5%. There are two main smearing algorithms: "weighted smear" and "random smear". The "random smear" algorithm takes each event in each bin and randomly assigns it a new energy from the Gaussian distribution for that bin - it is fast but not very accurate for low statistics. The "weighted smear" algorithm is slower but much more accurate, as re-weights each bin by taking into account all other nearby bins within a pre-defined range. We will use the "weighted smear" method in this example.
 
@@ -194,15 +146,12 @@ First to speed the smearing process, we will apply some loose cuts. Although, fe
                    "energy_mc_high": mu + 5.*sigma,
                    "radial_mc_low": 0.0,
                    "radial_mc_high": 3500}
-    spectrum_1.shrink(**shrink_dict)
+    spectrum.shrink(**shrink_dict)
 
-Using the `sum` method, you can check to see how many events were cut.
+Using the `sum` method, we can check to see how many events were cut.
 
 
-    print spectrum_1.sum()
-
-    527.0
-
+    print spectrum.sum()
 
 Import the smear class:
 
@@ -223,20 +172,20 @@ By default the "weighted smear" method considers all bins within a $\pm 5\sigma$
 To smear our original spectrum and create the new `Spectra` object `smeared_spectrum`:
 
 
-    smeared_spectrum = smearer.weighted_smear(spectrum_1)
+    smeared_spectrum = smearer.weighted_smear(spectrum)
 
 this should hopefully only create a couple of seconds.
 
-The following code shows you how to make a simple script, using matplotlib, to overlay the original and smeared spectra.
+The following code shows how to make a simple script, using matplotlib, to overlay the original and smeared spectra.
 
 
     import numpy as np
     import matplotlib.pyplot as plt
     
     
-    def overlay_spectra(original, smeared, dimension="energy_mc", fignum=1):
+    def overlay_spectra(original, smeared, dimension="energy_mc", fig_num=1):
         """ Overlay original and smeared spectra.
-        
+    
         Args:
           original (echidna.core.spectra.Spectra): Original spectrum.
           smeared (echidna.core.spectra.Spectra): Smeared spectrum.
@@ -248,7 +197,7 @@ The following code shows you how to make a simple script, using matplotlib, to o
         Returns:
           matplotlib.figure.Figure: Figure showing overlaid spectra.
         """
-        fig = plt.figure(num=fignum)
+        fig = plt.figure(num=fig_num)
         ax = fig.add_subplot(1, 1, 1)
         
         par = original.get_config().get_par(dimension)
@@ -260,10 +209,12 @@ The following code shows you how to make a simple script, using matplotlib, to o
         x = bins[:-1] + 0.5*width
     
         # Overlay two spectra using projection as weight
-        ax.hist(x, bins, weights=original.project(dimension), histtype="stepfilled",
-                color="RoyalBlue", alpha=0.5, label=original._name)
-        ax.hist(x, bins, weights=smeared.project(dimension), histtype="stepfilled",
-                color="Red", alpha=0.5, label=smeared._name)
+        ax.hist(x, bins, weights=original.project(dimension),
+                histtype="stepfilled", color="RoyalBlue",
+                alpha=0.5, label=original._name)
+        ax.hist(x, bins, weights=smeared.project(dimension),
+                histtype="stepfilled", color="Red",
+                alpha=0.5, label=smeared._name)
     
         # Add label/style
         plt.legend(loc="upper right")
@@ -273,7 +224,7 @@ The following code shows you how to make a simple script, using matplotlib, to o
         return fig
 
 
-    fig1 = overlay_spectra(spectrum_1, smeared_spectrum, fignum=4)
+    fig_4 = overlay_spectra(spectrum, smeared_spectrum, fig_num=4)
     plt.show()
 
 ## Other spectra manipulations 
@@ -289,26 +240,20 @@ There is a special version of the `shrink` method called `shrink_to_roi` that ca
     smeared_spectrum.shrink_to_roi(roi[0], roi[1], "energy_mc")
     print smeared_spectrum.get_roi("energy_mc")
 
-    {'high': 2.7175, 'efficiency': 0.5661108369966734, 'low': 2.425}
-
-
 ### Rebin
 
 Our spectrum is still quite finely binned, perhaps we want to bin it in 50 keV bins instead of 10 keV bins. The `rebin` method can be used to acheive this.
 
-The `rebin` method requires you to specify the new shape (tuple) of the data. With just two dimensions this is trivial, but with more dimensions, it may be better to use a construct such as:
+The `rebin` method requires us to specify the new shape (tuple) of the data. With just two dimensions this is trivial, but with more dimensions, it may be better to use a construct such as:
 
 
     dimension = smeared_spectrum.get_config().get_pars().index("energy_mc")
     old_shape = smeared_spectrum._data.shape
     reduction_factor = 5  # how many bins to combine into a single bin
-    new_shape = tuple([j/reduction_factor if i==dimension else j for i, j in enumerate(old_shape)])
+    new_shape = tuple([j / reduction_factor if i == dimension else j
+                       for i, j in enumerate(old_shape)])
     print old_shape
     print new_shape
-
-    (30, 350)
-    (6, 350)
-
 
 
     smeared_spectrum.rebin(new_shape)
@@ -321,9 +266,6 @@ Finally, we "simulated" 1000 events, but we most likely want to scale this down 
     smeared_spectrum.scale(104.25)
     print smeared_spectrum.sum()
 
-    31.1019878569
-
-
 ## Putting it all together
 
 After creating, filling, convolving and various other manipulations what does our final spectrum look like?
@@ -331,29 +273,7 @@ After creating, filling, convolving and various other manipulations what does ou
 
     print smeared_spectrum._data
 
-    [[  3.64731482e-02   0.00000000e+00   2.16508992e-02 ...,   0.00000000e+00
-        4.39118636e-02   0.00000000e+00]
-     [  4.10470774e-02   0.00000000e+00   1.18137897e-02 ...,   0.00000000e+00
-        2.87037461e-02   0.00000000e+00]
-     [  3.73512294e-02   0.00000000e+00   4.30269964e-03 ...,   0.00000000e+00
-        1.49831936e-02   0.00000000e+00]
-     [  2.71448641e-02   0.00000000e+00   1.04541699e-03 ...,   0.00000000e+00
-        5.57432596e-03   0.00000000e+00]
-     [  1.49846196e-02   4.79056623e-05   6.49955040e-05 ...,   0.00000000e+00
-        1.51585600e-03   0.00000000e+00]
-     [  5.91818599e-03   7.10655537e-04   0.00000000e+00 ...,   0.00000000e+00
-        2.55939336e-04   0.00000000e+00]]
 
-
-
-    plot.plot_projection(smeared_spectrum, "energy_mc", fig_num=5)
-
-
-
-
-    <matplotlib.figure.Figure at 0x7f8c08958bd0>
-
-
-
-
-    
+    fig_5 = plot.plot_projection(smeared_spectrum, "energy_mc",
+                                 fig_num=5, show_plot=False)
+    plt.show()
