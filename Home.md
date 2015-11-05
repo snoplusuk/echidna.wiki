@@ -7,6 +7,7 @@
 * [Overview](Overview)
 * [Section 1: Installation guide](InstallationGuide)
 * [Section 2: Getting started](GettingStarted)
+* [Troubleshooting](Troubleshooting)
 
 ## Coding manual ##
 
