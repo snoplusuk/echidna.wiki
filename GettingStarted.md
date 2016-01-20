@@ -26,6 +26,24 @@ Place generated Markdown output from ipython notebook below this line
 
 This guide tutorial aims to get you started with some basic tasks you can accomplish using echidna.
 
+---
+## A quick note about the ipython notebook
+
+To see the keyboard shortcuts at any time simply press the `Esc` key and then the `H` key.
+
+The notebook has two basic modes: **Command** and **Edit**. Command mode is enabled by the `Esc` key and Edit by the `Enter` key. 
+
+The main comand you will need is `Shift`+`Enter` (make sure you are in command mode first by pressing `Esc`). This executes the current cell and then selects the cell below. Try pressing `Shift`+`Enter` on this cell and then again to run the cell below.
+
+
+    print "Hello World!"
+
+As you can see, for cells containing valid python, the code snippet is executed as it would be in a terminal shell and the output is displayed below. Try selecting the cell above and editing it (`Enter` for edit mode) so that it prints out `Goodbye World!` when executed.
+
+These commands should get you through the tutorial, but there are more in-depth tutorials [here](http://nbviewer.jupyter.org/github/ipython/ipython/blob/3.x/examples/Notebook/Index.ipynb) if you are interested - you can even download them and work through them in the Jupyter viewer.
+
+---
+
 First set up environment with convenience imports and inline plotting: 
 
 
@@ -49,8 +67,16 @@ Now we need a config file to create the spectrum from. There is an example confi
 This config should be fine for us. We can load it using the `load_from_file` method of the `SpectraConfig` class:
 
 
-    config = spectra.SpectraConfig.load_from_file("echidna/config/example.yml")
+    import echidna
+    config = spectra.SpectraConfig.load_from_file(echidna.__echidna_base__ +
+                                                  "/echidna/config/example.yml")
     print config.get_pars()
+
+Note we used the `__echidna_base__` member of the `echidna` module here. This module has two special members for denoting the base directory (the outermost directory of the git repository) and the home directory (the `echidna` directory inside the base directory. The following lines show the current location of these directories:
+
+
+    print echidna.__echidna_base__
+    print echidna.__echidna_home__
 
 Finally before creating the spectrum, we should define the number of events it should represent:
 
@@ -124,7 +150,7 @@ To plot the projection of the spectrum on the `energy_mc` axis:
 and to plot the projection on the `radial_mc` axis, this time using root:
 
 
-    plot_root.plot_projection(spectrum, "radial_mc")
+    plot_root.plot_projection(spectrum, "radial_mc", fig_num=2)
 
 We can also project onto two dimensions and plot a surface:
 
@@ -277,3 +303,4 @@ After creating, filling, convolving and various other manipulations what does ou
     fig_5 = plot.plot_projection(smeared_spectrum, "energy_mc",
                                  fig_num=5, show_plot=False)
     plt.show()
+
